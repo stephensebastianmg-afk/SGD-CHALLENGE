@@ -208,8 +208,8 @@ function activeFloods() {
 }
 
 function buildModes() {
-  const L = FW.limits();
-  $("modes").innerHTML = Object.entries(L).map(([k, v]) => `<button type="button" class="mode" role="radio" data-k="${k}" aria-checked="${k === mode}"><span class="mrow"><span class="mname">${v.name}</span><span class="mstat">…</span></span><span class="mbar" aria-hidden="true"><i style="width:${v.cm / MAXCM * 100}%"></i><b style="left:calc(${v.cm / MAXCM * 100}% - 2px)"></b></span><span class="msub">${v.sub}</span></button>`).join("");
+  const LIM = FW.limits();
+  $("modes").innerHTML = Object.entries(LIM).map(([k, v]) => `<button type="button" class="mode" role="radio" data-k="${k}" aria-checked="${k === mode}"><span class="mrow"><span class="mname">${v.name}</span><span class="mstat">…</span></span><span class="mbar" aria-hidden="true"><i style="width:${v.cm / MAXCM * 100}%"></i><b style="left:calc(${v.cm / MAXCM * 100}% - 2px)"></b></span><span class="msub">${v.sub}</span></button>`).join("");
   document.querySelectorAll("#modes .mode").forEach(b => b.onclick = () => setMode(b.dataset.k));
 }
 
