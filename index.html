@@ -5,306 +5,202 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FloodWatch: can you get through?</title>
 <meta name="description" content="Flood-aware routes for wheelchair users and pedestrians in any mapped neighbourhood.">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0e2230;--muted:#4d6170;--line:#d6e1e8;--bg:#eef3f6;--route:#1d5fd1;--bad:#c62828;--wet:#e8a317}
+:root{--paper:#eef1ec;--ink:#10202b;--muted:#46565f;--line:#c4cec7;--water:#0a6c9a;--bad:#d2362f;--wet:#f2c230;--deep:#0b2a3a;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100vh}
-.top{background:var(--ink);color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{font-weight:700;font-size:1.4rem;letter-spacing:.02em;margin-right:14px}
-.tag{color:#9fb3c0}
-.chips span{display:inline-block;margin-left:8px;padding:3px 12px;border:1px solid #3b556a;border-radius:99px;font-size:.85rem;color:#cfe0ea}
-.search{display:flex;gap:8px;padding:12px 24px 0;flex-wrap:wrap}
-.search input{flex:1;min-width:200px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font:inherit}
-button{font:inherit;cursor:pointer}
-.btn{padding:9px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:700;color:var(--ink)}
-.btn.main{background:var(--ink);color:#fff}
-.btn:disabled{opacity:.5;cursor:wait}
-.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 24px 0}
-.mode{text-align:left;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-.mode[aria-checked=true]{border-color:var(--route);box-shadow:0 0 0 3px #d9e6fb}
-.mname{display:block;font-weight:700}
-.mstat{display:block;font-size:1.3rem;font-weight:700;line-height:1.3}
-.mstat.ok{color:var(--route)}.mstat.no{color:var(--bad)}
-.msub{display:block;font-size:.85rem;color:var(--muted)}
-.app{flex:1;display:flex;gap:14px;padding:14px 24px 24px;min-height:0}
-.mapwrap{flex:1;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);min-height:320px}
-#map{position:absolute;inset:0}
-.legend{position:absolute;left:12px;bottom:12px;z-index:1000;background:#fff;border-radius:10px;padding:8px 12px;font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;max-width:calc(100% - 24px)}
-.legend i{display:inline-block;width:24px;height:6px;border-radius:3px;margin-right:6px;vertical-align:middle}
-.status{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 14px;max-width:90%;text-align:center}
-aside{width:400px;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-h2{font-size:.9rem;letter-spacing:.07em;text-transform:uppercase;margin:0 0 10px;color:var(--muted)}
-p{margin:0 0 8px;color:var(--muted)}
-.alert{padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink)}
-.alert b{display:block}
-.alert.warn{border-color:var(--wet);background:#fff6e0}
-.alert small{display:block;color:var(--muted);margin-top:4px;font-size:.85rem;line-height:1.4}
-.result{padding:12px 14px;border-left:8px solid var(--route);background:var(--bg);color:var(--ink);border-radius:0 8px 8px 0}
-.result.stop{border-color:var(--bad)}
-.result b{display:block;font-size:1.3rem;margin-bottom:2px}
-.steps{margin:0;padding-left:22px;max-height:210px;overflow:auto}
-.steps li{padding:3px 0}.steps span{color:var(--muted);white-space:nowrap}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.tool{padding:8px 6px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:700;color:var(--ink)}
-.tool[aria-checked=true]{border-color:var(--route);background:#eaf1fd}
-.sim label{display:block;font-weight:700;margin-top:6px}
-.sim input{width:100%;accent-color:var(--route)}
-.fl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.fl small{display:block;color:var(--muted)}
-.report{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
-.report input{width:22px;height:22px;flex:none;margin-top:3px}
-.report small{display:block;color:var(--muted)}
-.foot{font-size:.85rem}
-.pin{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 6px #0006}
-:focus-visible{outline:3px solid var(--route);outline-offset:2px}
-@media(max-width:900px){body{height:auto}.strip{grid-template-columns:1fr;padding:12px 14px 0}.search{padding:12px 14px 0}.app{flex-direction:column;padding:12px 14px 20px}.mapwrap{height:55vh;flex:none}aside{width:100%}.top{padding:12px 14px}}
+html{scroll-behavior:smooth}
+body{margin:0;font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0}
+.brand{font-family:var(--display);font-weight:900;font-size:2rem;text-decoration:none;letter-spacing:.01em;line-height:1}
+.bar nav{display:flex;gap:22px;align-items:center}
+.bar nav a{text-decoration:none;font-weight:700}
+.bar nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.btn{white-space:nowrap;display:inline-block;padding:13px 24px;border:2px solid var(--ink);border-radius:3px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;font-size:1.05rem}
+.btn:hover{background:var(--water);border-color:var(--water)}
+.btn.small{padding:8px 16px;font-size:1rem}
+.btn.on-yellow:hover{background:var(--deep);border-color:var(--deep)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:28px 0 72px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(4.2rem,10.5vw,8.8rem);line-height:.86;margin:0 0 22px;letter-spacing:-.005em}
+.lede{font-size:1.25rem;max-width:34ch;margin:0 0 28px}
+.depthctl{margin:0 0 18px}
+.depthctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.depthctl output{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1}
+input[type=range]{width:100%;height:36px;accent-color:var(--water);margin:4px 0 0}
+.who{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.who li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.who b{display:block;font-size:1.1rem}
+.who small{color:var(--muted)}
+.pill{font-family:var(--display);font-weight:800;font-size:1.5rem;min-width:9ch;text-align:center;padding:2px 14px;border:2px solid var(--water);color:var(--water);background:#fff;border-radius:3px}
+.pill.no{border-color:var(--bad);background:var(--bad);color:#fff}
+.note{font-size:.95rem;color:var(--muted);margin:14px 0 26px;max-width:52ch}
+.gauge{width:100%;height:auto;display:block;max-height:640px}
+.gauge text{font-family:var(--display)}
+
+/* water band */
+.how{background:var(--deep);color:#eaf2f6;padding:84px 0 92px}
+.how h2,.limits h2{font-family:var(--display);font-weight:900;font-size:clamp(2.8rem,6vw,4.6rem);line-height:.95;margin:0 0 44px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;list-style:none;margin:0;padding:0}
+.steps li{border-top:4px solid var(--wet);padding-top:18px}
+.steps .n{font-family:var(--display);font-weight:900;font-size:4.6rem;line-height:1;color:var(--wet);display:block}
+.steps h3{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.05;margin:6px 0 10px}
+.steps p{margin:0;max-width:34ch;color:#cfdde6}
+
+/* limits */
+.limits{padding:84px 0}
+.limits .grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px}
+.limits h2{margin-bottom:0}
+.limits ul{list-style:none;margin:0;padding:0}
+.limits li{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--line)}
+.limits li:last-child{border:0;margin:0;padding:0}
+.limits b{display:block;font-size:1.2rem}
+.limits span{color:var(--muted)}
+
+/* closing */
+.go{background:var(--wet);padding:64px 0}
+.go .wrap{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+.go h2{font-family:var(--display);font-weight:900;font-size:clamp(2.4rem,5vw,3.8rem);line-height:1;margin:0}
+footer{padding:26px 0 40px;font-size:.95rem;color:var(--muted)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:28px;padding-bottom:48px}
+  .steps{grid-template-columns:1fr;gap:30px}
+  .limits .grid{grid-template-columns:1fr;gap:28px}
+  .bar nav a:not(.btn){display:none}
+  .gauge{max-height:520px}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div><span class="brand">FloodWatch</span><span class="tag">Can you get through?</span></div>
-  <div class="chips"><span>Prototype</span><span id="place">No area loaded</span></div>
-</header>
-<form class="search" id="searchForm">
-  <input id="q" type="search" placeholder="Search any place, e.g. a neighbourhood or city" aria-label="Search for a place">
-  <button class="btn main" id="go" type="submit">Load roads</button>
-  <button class="btn" id="here" type="button">Load roads at map centre</button>
-  <button class="btn" id="demo" type="button">Jakarta demo</button>
-</form>
-<section class="strip" id="modes" role="radiogroup" aria-label="Travel mode"></section>
-<div class="app">
-  <div class="mapwrap">
-    <div id="map" role="application" aria-label="Map with route"></div>
-    <div class="status" id="status">Search a place to begin.</div>
-    <div class="legend"><span><i style="background:#1d5fd1"></i>Your route</span><span><i style="background:#c62828"></i>Too deep for you</span><span><i style="background:#e8a317"></i>Wet, still passable</span></div>
-  </div>
-  <aside>
-    <div class="alert" id="alert" hidden></div>
-    <div class="card">
-      <h2>Your route</h2>
-      <div class="result" id="result" aria-live="polite">Load an area, then set A and B.</div>
-      <button type="button" class="btn" id="speak" style="margin:10px 0">Read aloud</button>
-      <ol class="steps" id="steps"></ol>
-    </div>
-    <div class="card">
-      <h2>Click the map to</h2>
-      <div class="tools" id="tools" role="radiogroup" aria-label="Map click action">
-        <button type="button" class="tool" role="radio" data-t="A" aria-checked="true">Set A</button>
-        <button type="button" class="tool" role="radio" data-t="B" aria-checked="false">Set B</button>
-        <button type="button" class="tool" role="radio" data-t="flood" aria-checked="false">Add flood</button>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="#top">FloodWatch</a>
+    <nav><a href="#how">How it works</a><a href="#limits">Limits</a><a class="btn small" href="app.html">Open the map</a></nav>
+  </header>
+
+  <main id="top">
+  <section class="hero" aria-labelledby="h">
+    <div>
+      <h1 id="h">Can you get through?</h1>
+      <p class="lede">Flood-aware routes for wheelchair users and pedestrians. Drag the water up the gauge and see who it stops.</p>
+
+      <div class="depthctl">
+        <label for="depth">Water on the road <output id="out" for="depth">0 cm</output></label>
+        <input id="depth" type="range" min="0" max="60" step="1" value="0">
       </div>
-      <div class="sim">
-        <label for="cm">Flood depth: <span id="cmVal">30 cm</span></label>
-        <input type="range" id="cm" min="5" max="60" step="5" value="30">
-        <label for="rad">Flood size: <span id="radVal">25 m</span> around the click</label>
-        <input type="range" id="rad" min="15" max="100" step="5" value="25">
-      </div>
-      <h2 style="margin-top:16px">Floods on the map</h2>
-      <div id="floods"><p>None yet. Choose "Add flood" and click a road.</p></div>
+      <ul class="who" id="who" aria-live="polite"></ul>
+      <p class="note">These depth limits are our assumptions from interviews in North Jakarta, not measured standards.</p>
+      <a class="btn" href="app.html">Open the map</a>
     </div>
-    <div class="card" id="exampleCard" hidden>
-      <h2>Example messages (Jakarta demo)</h2>
-      <p>Written for this demo and read by an LLM. They are not live reports. Each one floods a whole street.</p>
-      <div id="reports"></div>
-    </div>
-    <div class="card">
-      <h2>About this prototype</h2>
-      <p>Roads come live from OpenStreetMap for any area you load. Floods are entered by you and are not live data. Depth limits come from interviews in North Jakarta (10 wheelchair users and caregivers, 10 pedestrians). They are assumptions, not measured standards.</p>
-      <p>Where there is no flood information, the app cannot know the road is dry. Always check the street yourself.</p>
-      <p class="foot">Map data © OpenStreetMap contributors. Search by Nominatim. Built by Northshore Mobility for the International AI Startup Challenge.</p>
-    </div>
-  </aside>
+
+    <svg class="gauge" id="gauge" viewBox="0 0 540 600" role="img" aria-label="A staff gauge from 0 to 60 centimetres. Water rises up it and passes the limits for wheelchair, cautious walking and walking.">
+      <defs>
+        <clipPath id="board"><rect x="40" y="20" width="120" height="540"/></clipPath>
+        <pattern id="wave" width="40" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 Q10 0 20 6 T40 6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></pattern>
+      </defs>
+      <rect x="40" y="20" width="120" height="540" fill="#fbfbf8" stroke="#10202b" stroke-width="3"/>
+      <g id="ticks"></g>
+      <g clip-path="url(#board)"><rect id="water" x="40" y="560" width="120" height="0" fill="#0a6c9a" fill-opacity=".82"/><rect id="surf" x="40" y="560" width="120" height="12" fill="url(#wave)"/></g>
+      <g id="limits"></g>
+      <rect x="40" y="20" width="120" height="540" fill="none" stroke="#10202b" stroke-width="3"/>
+      <rect x="20" y="556" width="160" height="14" fill="#10202b"/>
+    </svg>
+  </section>
+  </main>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="core.js"></script>
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>Water looks different from a wheelchair.</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><h3>Pick a place</h3><p>Search any neighbourhood. FloodWatch loads its streets and paths from OpenStreetMap.</p></li>
+      <li><span class="n">2</span><h3>Mark the water</h3><p>Click a road where it is flooded, then set the depth and how far the water spreads. One spot, not the whole street.</p></li>
+      <li><span class="n">3</span><h3>Get a route that fits</h3><p>Each traveller gets the shortest route that stays under their depth limit. If none exists, it says so instead of guessing.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="limits" id="limits">
+  <div class="wrap grid">
+    <h2>What it can't do yet</h2>
+    <ul>
+      <li><b>Floods are entered by hand.</b><span>FloodWatch does not read live flood data, so where nobody has marked a flood it cannot know a road is dry. Check the street yourself.</span></li>
+      <li><b>The depth limits are assumptions.</b><span>They come from interviews with 10 wheelchair users and caregivers and 10 pedestrians in North Jakarta. They are not measured standards.</span></li>
+      <li><b>The river warning covers Jakarta only.</b><span>RiverWatch predicts high river flow, not flooding on a street, and it raises false alarms. It is not an official warning.</span></li>
+      <li><b>Maps can be incomplete.</b><span>Routes are only as good as the OpenStreetMap data for that area, and unnamed paths show up as "Unnamed path".</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="go">
+  <div class="wrap">
+    <h2>Check a route before you leave.</h2>
+    <a class="btn on-yellow" href="app.html">Open the map</a>
+  </div>
+</section>
+
+<footer><div class="wrap">Prototype by Northshore Mobility. Map data © OpenStreetMap contributors.</div></footer>
+
 <script>
-// Depth (cm) at which each traveller is blocked. Edit to match your interviews.
-const LIMITS = {
-  wheelchair: {cm: 5, name: "Wheelchair", sub: "Blocked at 5 cm of water", noSteps: true},
-  walkingCautious: {cm: 10, name: "Walking, cautious", sub: "Elderly or with a child: 10 cm"},
-  walking: {cm: 40, name: "Walking", sub: "About knee height: 40 cm"}
-};
+// Same depth limits as the map. Edit both files together.
+const LIMITS = [
+  {name: "Wheelchair", cm: 5, sub: "Blocked at 5 cm"},
+  {name: "Walking, cautious", cm: 10, sub: "Elderly or with a child: 10 cm"},
+  {name: "Walking", cm: 40, sub: "About knee height: 40 cm"}
+];
+const MAX = 60, TOP = 20, H = 540, PX = H / MAX, FLOOR = TOP + H, NS = "http://www.w3.org/2000/svg";
 const $ = id => document.getElementById(id);
-const RADIUS = 1200;                       // metres of roads loaded around a place
-let G = null, A = null, B = null, floods = [], mode = "wheelchair", tool = "A", speech = "", map, layer, pins, areaLayer, loading = false, example = [];
+const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+const y = cm => FLOOR - cm * PX;
 
-function say(t) { $("status").textContent = t; $("status").hidden = !t; }
-const pin = (ll, t) => L.marker(ll, {icon: L.divIcon({className: "", html: `<div class="pin">${t}</div>`, iconSize: [30, 30], iconAnchor: [15, 15]})});
-const clock = () => new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
-
-async function overpass(lat, lon) {
-  const q = `[out:json][timeout:25];way["highway"~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|pedestrian|footway|path|steps|cycleway|track)$"](around:${RADIUS},${lat},${lon});out geom;`;
-  let last;
-  for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
-    try {
-      const r = await fetch(url, {method: "POST", body: "data=" + encodeURIComponent(q)});
-      if (r.ok) return await r.json();
-      last = "HTTP " + r.status;
-    } catch (e) { last = e.message; }
-  }
-  throw new Error(last);
+// Gauge markings: a block every 5 cm like a real staff gauge, numerals every 10.
+for (let cm = 0; cm < MAX; cm += 5) {
+  if ((cm / 5) % 2 === 0) el("rect", {x: 40, y: y(cm + 5), width: 44, height: 5 * PX, fill: "#10202b"}, $("ticks"));
 }
-function setBusy(b) { loading = b; ["go", "here", "demo"].forEach(i => $(i).disabled = b); }
-function resetState() { A = B = null; floods = []; example = []; $("exampleCard").hidden = true; $("reports").innerHTML = ""; }
-
-async function loadArea(lat, lon, name) {
-  if (loading) return;
-  setBusy(true); say("Loading roads from OpenStreetMap…");
-  try {
-    const raw = fromOverpass(await overpass(lat, lon));
-    if (raw.edges.length < 10) throw new Error("There are very few mapped roads here.");
-    G = makeGraph(raw); resetState();
-    $("place").textContent = name || "Loaded area";
-    map.setView([lat, lon], 16);
-    if (areaLayer) areaLayer.remove();
-    areaLayer = L.circle([lat, lon], {radius: RADIUS, color: "#4d6170", weight: 1, fill: false, dashArray: "6 6"}).addTo(map);
-    setTool("A"); say("Roads loaded. Click the map to set A, then B."); update(); riverwatch(lat, lon);
-  } catch (e) {
-    say("Could not load roads: " + e.message + ". Try again in a moment.");
-  }
-  setBusy(false);
+for (let cm = 10; cm <= MAX; cm += 10) {
+  el("line", {x1: 40, x2: 160, y1: y(cm), y2: y(cm), stroke: "#10202b", "stroke-width": 2}, $("ticks"));
+  el("text", {x: 150, y: y(cm) + 24, "text-anchor": "end", "font-size": 26, "font-weight": 800, fill: "#10202b"}, $("ticks"), cm);
 }
+// Limit lines run out to the right with the traveller's name.
+LIMITS.forEach((l, k) => {
+  const g = el("g", {}, $("limits")), yy = y(l.cm);
+  el("line", {x1: 40, x2: 215, y1: yy, y2: yy, stroke: "#d2362f", "stroke-width": 3, "stroke-dasharray": "8 5"}, g);
+  l.label = el("text", {x: 226, y: yy + 7, "font-size": 23, "font-weight": 800, fill: "#d2362f"}, g, `${l.name}, ${l.cm} cm`);
+});
 
-async function search(text) {
-  if (!text.trim()) return;
-  setBusy(true); say("Searching…");
-  try {
-    const r = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(text))).json();
-    if (!r.length) { say("Place not found. Try a bigger area name."); setBusy(false); return; }
-    setBusy(false);
-    await loadArea(Number(r[0].lat), Number(r[0].lon), r[0].display_name.split(",").slice(0, 2).join(","));
-  } catch (e) { say("Search failed: " + e.message); setBusy(false); }
+function render(cm) {
+  $("out").textContent = cm + " cm";
+  $("depth").setAttribute("aria-valuetext", cm + " centimetres");
+  const h = cm * PX;
+  $("water").setAttribute("y", FLOOR - h); $("water").setAttribute("height", h);
+  $("surf").setAttribute("y", FLOOR - h - 6); $("surf").style.display = cm ? "" : "none";
+  $("who").innerHTML = LIMITS.map(l => {
+    const no = cm >= l.cm;
+    return `<li><span><b>${l.name}</b><small>${l.sub}</small></span><span class="pill${no ? " no" : ""}">${no ? "Blocked" : "Can pass"}</span></li>`;
+  }).join("");
 }
+$("depth").oninput = e => { stopIntro(); render(Number(e.target.value)); };
+render(0);
 
-async function loadDemo() {
-  setBusy(true); say("Loading the Jakarta demo…");
-  try {
-    const [R, X] = await Promise.all([fetch("roads.json").then(r => r.json()), fetch("examples.json").then(r => r.json())]);
-    G = makeGraph({nodes: R.nodes, edges: R.edges}); resetState();
-    A = [R.start[1], R.start[2]]; B = [R.goal[1], R.goal[2]];
-    example = X;
-    $("reports").innerHTML = X.map((r, k) => `<label class="report"><input type="checkbox" data-k="${k}"><span>${r.message}<small>Read as: ${r.street || "street not found"}, ${r.depth_cm} cm (whole street)</small></span></label>`).join("");
-    document.querySelectorAll("#reports input").forEach(i => i.onchange = update);
-    $("exampleCard").hidden = false;
-    $("place").textContent = "Pluit, North Jakarta (demo)";
-    const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-    map.setView(mid, 15); if (areaLayer) { areaLayer.remove(); areaLayer = null; }
-    setTool("flood"); say(""); update(); riverwatch(mid[0], mid[1]);
-  } catch (e) { say("Could not load the demo files."); }
-  setBusy(false);
-}
-
-function activeFloods() {
-  const picked = example.filter((r, k) => { const c = document.querySelector(`#reports input[data-k="${k}"]`); return c && c.checked && r.street; })
-    .map(r => ({street: r.street, cm: r.depth_cm, src: "Example message", time: ""}));
-  return floods.concat(picked);
-}
-
-function update() {
-  if (!G) return;
-  const all = activeFloods(), depth = depthMap(G, all);
-  $("floods").innerHTML = floods.length ? floods.map((f, k) => `<div class="fl"><span>${f.cm} cm, ${f.r} m<small>Added by you at ${f.time}. Not live data.</small></span><button type="button" class="btn" data-k="${k}" aria-label="Remove flood ${k + 1}">Remove</button></div>`).join("") : "<p>None yet. Choose \"Add flood\" and click a road.</p>";
-  document.querySelectorAll("#floods button").forEach(b => b.onclick = () => { floods.splice(Number(b.dataset.k), 1); update(); });
-  layer.clearLayers(); pins.clearLayers();
-  const lim = LIMITS[mode].cm;
-  for (const i in depth) L.polyline(G.edges[i].line, {color: depth[i] >= lim ? "#c62828" : "#e8a317", weight: 6}).bindTooltip(`${G.edges[i].name || "Unnamed path"}: ${depth[i]} cm`).addTo(layer);
-  floods.forEach(f => L.circle([f.lat, f.lon], {radius: f.r, color: "#c62828", weight: 1, fillOpacity: .1}).addTo(layer));
-  if (A) pin(A, "A").addTo(pins);
-  if (B) pin(B, "B").addTo(pins);
-  $("modes").querySelectorAll(".mode").forEach(b => { const s = b.querySelector(".mstat"); s.className = "mstat"; s.textContent = "…"; });
-  const box = $("result"); $("steps").innerHTML = "";
-  if (!A || !B) { box.className = "result"; box.textContent = !A ? "Click the map to set A (start)." : "Click the map to set B (destination)."; Object.keys(LIMITS).forEach(k => document.querySelector(`#modes [data-k="${k}"] .mstat`).textContent = "Set A and B"); speech = box.textContent; return; }
-  const S = nearestNode(G, A), T = nearestNode(G, B), dry = route(G, S, T, {}, 1, false), res = {};
-  for (const k in LIMITS) {
-    res[k] = route(G, S, T, depth, LIMITS[k].cm, LIMITS[k].noSteps);
-    const el = document.querySelector(`#modes [data-k="${k}"] .mstat`);
-    el.className = "mstat " + (res[k] ? "ok" : "no");
-    el.textContent = res[k] ? (res[k].len / 1000).toFixed(2) + " km" : "No safe route";
-  }
-  const now = res[mode], who = LIMITS[mode].name.toLowerCase();
-  const blocked = [...new Set(Object.keys(depth).filter(i => depth[i] >= lim).map(i => G.edges[i].name || "an unnamed path"))].slice(0, 4).join(", ");
-  if (now) { const pts = now.edges.flatMap(i => G.edges[i].line); L.polyline(pts, {color: "#fff", weight: 12}).addTo(layer); L.polyline(pts, {color: "#1d5fd1", weight: 7}).addTo(layer); }
-  if (!now) {
-    box.className = "result stop";
-    box.innerHTML = `<b>No safe route right now</b>${blocked ? `Too deep for ${who}: ${blocked}. ` : "There is no connected route between A and B. "}Wait for the water to drop, or ask someone nearby for help.`;
-  } else {
-    box.className = "result";
-    const extra = dry ? Math.round(now.len - dry.len) : 0;
-    box.innerHTML = `<b>Route found: ${(now.len / 1000).toFixed(2)} km</b>` + (blocked ? `Avoiding floods too deep for ${who}. ` : "No flood on your route. ") + (extra > 5 ? `${extra} m longer than on a dry day.` : "Same length as on a dry day.");
-    $("steps").innerHTML = steps(G, now.edges).map(s => `<li>${s.n} <span>${Math.round(s.m)} m</span></li>`).join("");
-  }
-  speech = `${LIMITS[mode].name}. ${box.textContent}`;
-}
-
-function nearestRoadDistance(ll) { let best = Infinity; G.edges.forEach(e => { const d = Math.min(dist(ll, e.mid), dist(ll, e.line[0]), dist(ll, e.line[e.line.length - 1])); if (d < best) best = d; }); return best; }
-function setTool(t) { tool = t; document.querySelectorAll("#tools .tool").forEach(b => b.setAttribute("aria-checked", b.dataset.t === t)); }
-function setMode(k) { mode = k; document.querySelectorAll("#modes .mode").forEach(b => b.setAttribute("aria-checked", b.dataset.k === k)); update(); }
-
-function onMapClick(ev) {
-  if (!G) { say("Load an area first."); return; }
-  const ll = [ev.latlng.lat, ev.latlng.lng];
-  if (nearestRoadDistance(ll) > 80) { say("That is far from any loaded road. Click closer to a road."); return; }
-  say("");
-  if (tool === "A") { A = ll; if (!B) setTool("B"); }
-  else if (tool === "B") { B = ll; }
-  else floods.push({lat: ll[0], lon: ll[1], r: Number($("rad").value), cm: Number($("cm").value), time: clock(), src: "You"});
-  update();
-}
-
-// RiverWatch: only for the area it was trained on (North Jakarta).
-async function riverwatch(lat, lon) {
-  const box = $("alert");
-  try {
-    const M = await fetch("riverwatch.json").then(r => r.json());
-    if (dist([lat, lon], [M.lat, M.lon]) > 30000) { box.hidden = true; return; }
-    const q = `latitude=${M.lat}&longitude=${M.lon}&timezone=auto`;
-    const [rain, flow] = await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${q}&daily=precipitation_sum&past_days=7&forecast_days=1`).then(r => r.json()),
-      fetch(`https://flood-api.open-meteo.com/v1/flood?${q}&daily=river_discharge&past_days=7&forecast_days=2`).then(r => r.json())
-    ]);
-    const rp = rain.daily.precipitation_sum, rd = rain.daily.time, fm = {}, sum = a => a.reduce((x, y) => x + y, 0);
-    flow.daily.time.forEach((d, i) => fm[d] = flow.daily.river_discharge[i]);
-    let x = null, day = null;
-    for (let i = rd.length - 1; i >= 6; i--) {
-      const f = fm[rd[i]], s7 = rp.slice(i - 6, i + 1);
-      if (Number.isFinite(f) && s7.every(Number.isFinite)) { x = [rp[i], sum(rp.slice(i - 2, i + 1)), sum(s7), f]; day = rd[i]; break; }
-    }
-    if (!x) throw new Error("no data");
-    const z = x.reduce((a, v, k) => a + M.coef[k] * (v - M.mean[k]) / M.std[k], M.intercept);
-    const score = 1 / (1 + Math.exp(-z)), warn = score > M.cutoff;
-    box.className = "alert" + (warn ? " warn" : "");
-    box.innerHTML = `<b>RiverWatch (Jakarta only): ${warn ? "high river flow likely tomorrow" : "no high-flow warning for tomorrow"}</b>${warn ? "Check your route before you leave. " : ""}<small>Risk score ${score.toFixed(2)} (warns above ${M.cutoff}), from rain and river data for ${day}. Predicts river flow, not street flooding. In testing it caught ${M.test_caught} of ${M.test_high_flow_days} high-flow days and raised ${M.test_false_alarms} false alarms. Not an official warning.</small>`;
-  } catch (err) {
-    box.className = "alert"; box.innerHTML = "<small>RiverWatch could not load.</small>";
-  }
-  box.hidden = false;
-}
-
-function init() {
-  map = L.map("map").setView([-6.115, 106.79], 13);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "&copy; OpenStreetMap contributors", maxZoom: 19}).addTo(map);
-  layer = L.layerGroup().addTo(map); pins = L.layerGroup().addTo(map);
-  $("modes").innerHTML = Object.entries(LIMITS).map(([k, v]) => `<button type="button" class="mode" role="radio" data-k="${k}" aria-checked="${k === mode}"><span class="mname">${v.name}</span><span class="mstat">…</span><span class="msub">${v.sub}</span></button>`).join("");
-  document.querySelectorAll("#modes .mode").forEach(b => b.onclick = () => setMode(b.dataset.k));
-  document.querySelectorAll("#tools .tool").forEach(b => b.onclick = () => setTool(b.dataset.t));
-  $("cm").oninput = () => $("cmVal").textContent = $("cm").value + " cm";
-  $("rad").oninput = () => $("radVal").textContent = $("rad").value + " m";
-  $("searchForm").onsubmit = e => { e.preventDefault(); search($("q").value); };
-  $("here").onclick = () => { const c = map.getCenter(); loadArea(c.lat, c.lng, "Map centre"); };
-  $("demo").onclick = loadDemo;
-  map.on("click", onMapClick);
-  $("speak").onclick = () => {
-    if (!("speechSynthesis" in window)) return;
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-    speechSynthesis.speak(new SpeechSynthesisUtterance(speech));
+// One-time rise on load to show the gauge moves. Stops the moment you touch it. Skipped for reduced motion.
+let raf = null;
+function stopIntro() { if (raf) cancelAnimationFrame(raf); raf = null; }
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const t0 = performance.now(), end = 8;
+  const step = t => {
+    const p = Math.min((t - t0 - 500) / 1400, 1);
+    if (p > 0) { const v = Math.round(end * (1 - (1 - p) ** 3)); $("depth").value = v; render(v); }
+    raf = p < 1 ? requestAnimationFrame(step) : null;
   };
-  loadDemo();
-}
-init();
+  raf = requestAnimationFrame(step);
+} else { $("depth").value = 8; render(8); }
 </script>
 </body>
 </html>
