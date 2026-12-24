@@ -13,6 +13,9 @@
     walking: c => `Normal walking: ${c} cm`
   };
   const MAX_CM = 60;
+  // Moving water: stop when depth (m) x speed (m/s) reaches this. 0.3 is the top of the lowest hazard class (H1) in
+  // Australian Disaster Resilience Guideline 7-3. The two stricter values are our own cautious assumptions.
+  const DV = {wheelchair: 0.1, walkingCautious: 0.15, walking: 0.3};
 
   // ---- theme (set before the page paints) ----
   let theme = store.get("fw_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -29,7 +32,7 @@
   let cm = readCm();
   function limits() {
     const L = {};
-    for (const k in DEFAULTS) L[k] = {name: NAMES[k], cm: cm[k], sub: SUB[k](cm[k]), noSteps: k === "wheelchair"};
+    for (const k in DEFAULTS) L[k] = {name: NAMES[k], cm: cm[k], sub: SUB[k](cm[k]), noSteps: k === "wheelchair", dv: DV[k]};
     return L;
   }
   const announce = name => document.dispatchEvent(new CustomEvent(name));
@@ -66,17 +69,21 @@
   const moon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
   function syncThemeButton() {
     const b = document.getElementById("fwTheme"); if (!b) return;
-    b.innerHTML = (theme === "dark" ? sun + " Light mode" : moon + " Dark mode");
-    b.setAttribute("aria-pressed", theme === "dark");
+    const label = theme === "dark" ? "Light mode" : "Dark mode";
+    b.innerHTML = (theme === "dark" ? sun : moon) + `<span class="wide"> ${label}</span>`;
+    b.setAttribute("aria-label", label);
+    const bar = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement("meta"), {name: "theme-color"}));
+    bar.content = cssVar("--deep");
   }
   function header(active) {
     const el = document.getElementById("site-header"); if (!el) return;
     const link = (href, label, id) => `<a href="${href}"${active === id ? ' aria-current="page"' : ""}>${label}</a>`;
     el.innerHTML = `<header class="site"><div class="site-in">
       <a class="logo" href="index.html"><svg viewBox="0 0 26 34" aria-hidden="true"><rect x="2" y="1" width="12" height="32" fill="#fbfbf8" stroke="currentColor" stroke-width="2"/><path d="M2 5h6M2 11h6M2 17h6M2 23h6M2 29h6" stroke="currentColor" stroke-width="3"/><path d="M2 20c3-2 5 2 8 0s3-2 4-1v14H2z" fill="#52b6e6" opacity=".9"/></svg>FloodWatch</a>
-      <nav>${active === "home" ? '<a href="#how">How it works</a><a href="#limits">Limits</a>' : ""}${link("app.html", "Map", "app")}${link("riverwatch.html", "RiverWatch", "river")}
-        <button type="button" class="btn small" id="fwHeights">Depth limits</button>
-        <button type="button" class="btn small" id="fwTheme"></button></nav>
+      <nav aria-label="Pages">${active === "home" ? '<a href="#how">How it works</a><a href="#limits">Limits</a>' : ""}${link("app.html", "Map", "app")}${link("riverwatch.html", "RiverWatch", "river")}${link("plan.html", "Cut-off map", "plan")}${link("lab.html", "Test lab", "lab")}</nav>
+      <div class="site-tools">
+        <button type="button" class="btn small" id="fwHeights"><span class="wide">Depth limits</span><span class="narrow">Limits</span></button>
+        <button type="button" class="btn small" id="fwTheme"></button></div>
     </div><div class="ruler" aria-hidden="true"></div></header>`;
     document.getElementById("fwTheme").onclick = () => setTheme(theme === "dark" ? "light" : "dark");
     document.getElementById("fwHeights").onclick = openSettings;
@@ -107,4 +114,6 @@
 
   window.FW = {limits, setLimit, resetLimits, setTheme, cssVar, DEFAULTS, MAX_CM, openSettings, theme: () => theme};
   document.addEventListener("DOMContentLoaded", () => { contours(); header(document.body.dataset.page); });
+  // keeps the pages and Jakarta demo available without a connection
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

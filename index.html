@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
 <title>FloodWatch: can you get through?</title>
 <meta name="description" content="Flood-aware routes for wheelchair users and pedestrians in any mapped neighbourhood.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +14,7 @@
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:44px 0 90px}
-h1{font-family:var(--display);font-weight:900;font-size:clamp(4.2rem,10.5vw,8.8rem);line-height:.86;margin:0 0 22px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(3.8rem,8vw,7rem);line-height:.98;margin:0 0 22px;text-wrap:balance}
 .lede{font-size:1.25rem;max-width:34ch;margin:0 0 28px}
 .depthctl{margin:0 0 18px}
 .depthctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
@@ -63,7 +65,12 @@ footer{padding:26px 0 40px;font-size:.95rem;color:var(--muted)}
 @media(max-width:900px){
   .hero{grid-template-columns:1fr;gap:28px;padding-bottom:56px}
   .howtop,.steps,.limits .grid{grid-template-columns:1fr;gap:30px}
-  .gauge{max-height:520px}
+  .gauge{max-height:340px}
+  .gauge #limits text{font-size:29px}
+  .gauge #ticks text{font-size:32px}
+  .hero>div{display:contents}
+  .hero>div>*{order:3;margin-top:0}.hero h1{order:0}.hero .lede{order:1}.hero .gauge{order:2}
+  .hero .btn{justify-self:start}
   .wrap{padding:0 18px}
 }
 </style>
@@ -121,19 +128,28 @@ footer{padding:26px 0 40px;font-size:.95rem;color:var(--muted)}
     <ol class="steps">
       <li><span class="n">1</span><h3>Pick a place</h3><p>Search any neighbourhood. FloodWatch loads its streets and paths from OpenStreetMap.</p></li>
       <li><span class="n">2</span><h3>Mark the water</h3><p>Click a road where it is flooded, then set the depth and how far the water spreads. One spot, not the whole street.</p></li>
-      <li><span class="n">3</span><h3>Get a route that fits</h3><p>Each traveller gets the shortest route that stays under their depth limit. If none exists, it says so instead of guessing.</p></li>
+      <li><span class="n">3</span><h3>Get a route that fits</h3><p>Each traveller gets turn-by-turn directions that stay under their depth limit, and a link to send to someone else. If no route exists, it says so.</p></li>
     </ol>
   </div>
 </section>
 <svg class="wave flip" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C180 4 360 64 540 34S900 4 1080 34s240 24 360-6V64H0z"/></svg>
 
+<section class="wrap" aria-labelledby="more" style="padding-top:50px">
+  <h2 id="more" style="font-family:var(--display);font-weight:900;font-size:clamp(2.6rem,5vw,4rem);line-height:1;margin:0 0 24px">More than a route</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px">
+    <div style="border-top:4px solid var(--ink)"><h3 style="margin:12px 0 6px">Moving water</h3><p style="margin:0;color:var(--muted)">Shallow water can knock you over if it flows. FloodWatch weighs depth times speed, using Australian flood safety guidance as its starting point.</p></div>
+    <div style="border-top:4px solid var(--ink)"><h3 style="margin:12px 0 6px">Leave-by time</h3><p style="margin:0;color:var(--muted)">Enter how fast the water is rising and see the latest moment you can set off and still arrive.</p></div>
+    <div style="border-top:4px solid var(--ink)"><h3 style="margin:12px 0 6px"><a href="plan.html">Cut-off map</a></h3><p style="margin:0;color:var(--muted)">See which dry streets are trapped, and which single street would strand the most if it flooded next.</p></div>
+  </div>
+</section>
+
 <section class="limits" id="limits">
   <div class="wrap grid">
     <h2>What it can't do yet</h2>
     <ul>
-      <li><b>Floods are entered by hand.</b><span>FloodWatch does not read live flood data, so where nobody has marked a flood it cannot know a road is dry. Check the street yourself.</span></li>
+      <li><b>Floods are entered by hand.</b><span>You can share your marks as a link, but FloodWatch does not read live flood data, so where nobody has marked a flood it cannot know a road is dry. Check the street yourself.</span></li>
       <li><b>The default depth limits are assumptions.</b><span>They come from interviews with 10 wheelchair users and caregivers and 10 pedestrians in North Jakarta. They are not measured standards, which is why you can change them.</span></li>
-      <li><b>The river warning covers Jakarta only.</b><span>RiverWatch predicts high river flow, not flooding on a street, and it raises false alarms. It is not an official warning.</span></li>
+      <li><b>River warnings are not street warnings.</b><span>RiverWatch looks at river flow, not flooding on a street. The Jakarta model raises many false alarms, and the other cities show a forecast comparison that has not been tested against real floods. Neither is an official warning.</span></li>
       <li><b>Maps can be incomplete.</b><span>Routes are only as good as the OpenStreetMap data for that area, and unnamed paths show up as "Unnamed path".</span></li>
     </ul>
   </div>
@@ -142,7 +158,7 @@ footer{padding:26px 0 40px;font-size:.95rem;color:var(--muted)}
 <section class="go">
   <div class="wrap">
     <h2>Check a route before you leave.</h2>
-    <div class="btns"><a class="btn" href="app.html">Open the map</a><a class="btn alt" href="riverwatch.html">See RiverWatch</a></div>
+    <div class="btns"><a class="btn" href="app.html">Open the map</a><a class="btn alt" href="riverwatch.html">See RiverWatch</a><a class="btn alt" href="lab.html">Try the test lab</a></div>
   </div>
 </section>
 </main>

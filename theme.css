@@ -1,9 +1,9 @@
 /* Shared look for every FloodWatch page. Colours switch with <html data-theme="light|dark">. */
 :root,[data-theme=light]{--paper:#eef1ec;--panel:#f8f9f6;--ink:#10202b;--muted:#46565f;--line:#c4cec7;--water:#0a6c9a;--bad:#d2362f;--wet:#f2c230;--deep:#0b2a3a;--on-deep:#eaf2f6;--on-deep-muted:#cfdde6;--contour:#10202b;--contour-o:.09;--grain:.06;color-scheme:light}
-[data-theme=dark]{--paper:#08151c;--panel:#0f222b;--ink:#e7eff3;--muted:#9fb5c0;--line:#24404c;--water:#52b6e6;--bad:#ff7a6d;--wet:#f2c230;--deep:#04101a;--on-deep:#e7eff3;--on-deep-muted:#a9c0cc;--contour:#7fc4e6;--contour-o:.11;--grain:.09;color-scheme:dark}
+[data-theme=dark]{--paper:#08151c;--panel:#0f222b;--ink:#e7eff3;--muted:#9fb5c0;--line:#24404c;--water:#52b6e6;--bad:#ff7a6d;--wet:#f2c230;--deep:#0f2d3d;--on-deep:#e7eff3;--on-deep-muted:#a9c0cc;--contour:#7fc4e6;--contour-o:.11;--grain:.09;color-scheme:dark}
 :root{--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif}
 *{box-sizing:border-box}
-html{background:var(--paper);scroll-behavior:smooth}
+html{background:var(--paper)}
 body{margin:0;font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink);background:transparent}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--water);outline-offset:3px}
@@ -21,7 +21,9 @@ button{font:inherit;cursor:pointer}
 .site-in{max-width:1280px;margin:0 auto;padding:12px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{font-family:var(--display);font-weight:900;font-size:2rem;line-height:1;text-decoration:none;letter-spacing:.01em;display:flex;align-items:center;gap:10px;color:var(--on-deep)}
 .logo svg{width:26px;height:34px}
-.site nav{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap}
+.site nav{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.site-tools{display:flex;gap:8px;align-items:center}
+.narrow{display:none}
 .site nav a{text-decoration:none;font-weight:700;padding:4px 2px;border-bottom:3px solid transparent;color:var(--on-deep)}
 .site nav a:hover{border-color:var(--wet)}
 .site nav a[aria-current=page]{border-color:var(--wet)}
@@ -52,5 +54,12 @@ dialog.fw p{margin:0 0 16px;color:var(--muted);font-size:.98rem}
 .fw-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .fw-err{color:var(--bad);font-weight:700;min-height:1.4em;margin:8px 0 0}
 
-@media(max-width:700px){.site-in{padding:10px 14px}.logo{font-size:1.7rem}}
+@media(max-width:700px){
+  .site-in{padding:8px 14px 4px;gap:4px 10px}.logo{font-size:1.6rem}
+  .site-tools{margin-left:auto}.wide{display:none}.narrow{display:inline}
+  .site nav{order:3;width:100%;margin:0;flex-wrap:nowrap;justify-content:space-between;gap:10px;font-size:.95rem;white-space:nowrap;overflow-x:auto}
+  .site nav a{padding:8px 0 4px}.site nav a[href^="#"]{display:none}
+  .site .btn{padding:4px 12px;font-size:.9rem;min-height:38px;display:flex;align-items:center}
+}
+@media(pointer:coarse){.leaflet-touch .leaflet-bar a{width:42px;height:42px;line-height:42px;font-size:24px}.btn.small{min-height:40px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
